@@ -1,6 +1,6 @@
 # 隐私政策
 
-> **最后更新**：2026-11-08 · 适用于轻听 Android 端与 Windows 桌面端
+> **最后更新**：2026-11-08 · 适用于轻听移动端（Android / 鸿蒙 NEXT）与桌面端（Windows / macOS / Linux）
 
 轻听是**本地优先**的音乐应用。这一页说明我们收集什么、不收集什么。
 
@@ -49,7 +49,7 @@
 |---|---|
 | 匿名设备 ID | 首次启动随机生成的 UUID，**不是硬件标识** |
 | 应用版本 | 形如 `主.次.修订` 的版本号 |
-| 平台 / 系统版本 | 如 `app-android` / `Android 14`、`app-windows` / `Windows 10/11` |
+| 平台 / 系统版本 | 如 `app-android` / `Android 14`、`app-harmony` / `HarmonyOS 6.0`、`app-windows` / `Windows 11`、`app-macos` / `macOS 14`、`app-linux` / `Ubuntu 24.04` |
 | 设备型号 | 如 `Pixel 6`（桌面端固定 `PC`） |
 | 事件类型 | 冷启动、前后台切换（带停留时长）、页面浏览、运行错误 |
 
@@ -91,7 +91,7 @@
 
 | 头名 | 示例 |
 |---|---|
-| `X-App-Ut` | `app-android` / `app-ios` / `app-windows` |
+| `X-App-Ut` | `app-android` / `app-harmony` / `app-ios`（未发布）/ `app-windows` / `app-macos` / `app-linux` / `web` |
 | `X-App-Version` | 当前应用版本号 |
 | `X-Device` | 设备型号（≤128 字符） |
 | `X-OS` | 系统版本（≤64 字符） |
@@ -159,6 +159,13 @@
 只是对应功能（如桌面歌词、下载）不可用。
 `MANAGE_EXTERNAL_STORAGE` 只在你要删除第三方媒体文件时才需要。
 
+**鸿蒙 NEXT 端**没有「所有文件访问」这种权限，改用受控目录，装机时申请的权限是：
+`INTERNET`、`KEEP_BACKGROUND_RUNNING`、`RUNNING_LOCK`（后台播放保活）、
+`GET_NETWORK_INFO`、`READ_DOWNLOAD_DIRECTORY` / `WRITE_DOWNLOAD_DIRECTORY`、
+`READ_DOCUMENTS_DIRECTORY` / `WRITE_DOCUMENTS_DIRECTORY`（读本地音乐、写下载）、
+`MODIFY_AUDIO_SETTINGS`（音量与音频焦点）。**桌面三平台不申请任何敏感权限**，
+文件访问范围由你选择的目录决定。
+
 ::: details 为什么要放行明文流量（http）
 第三方音源接口与封面图有相当一部分还是 `http://`。Android 9 起默认禁止明文流量，
 不放行会直接报 `CLEARTEXT communication not permitted`。因此应用声明了
@@ -171,7 +178,13 @@
 ## 4. 数据存在哪里
 
 - **本地数据**（播放缓存、听歌统计、歌单缓存、设置）：只存在设备上。
-  Android 在应用私有目录，Windows 在 `%APPDATA%\QuietMusic`
+  移动端在应用私有目录（鸿蒙是应用沙箱内的 files / cache 目录）；
+  桌面端按系统惯例：Windows `%APPDATA%\QuietMusic`、
+  macOS `~/Library/Application Support/QuietMusic`、
+  Linux `$XDG_DATA_HOME/QuietMusic`（缺省 `~/.local/share/QuietMusic`）
+- **日志**：桌面端默认写在**安装目录**下的 `logs`；目录不可写时回落
+  Windows `%APPDATA%\QuietMusic\logs`、macOS `~/Library/Logs/QuietMusic`、
+  Linux `$XDG_STATE_HOME/QuietMusic/logs`（缺省 `~/.local/state/QuietMusic/logs`）
 - **账号数据**（收藏、歌单、反馈、签到）：存在自建后端服务器
 - **音源包**：下载后存在设备本地，内容由提供方负责
 
@@ -179,7 +192,8 @@ Windows 端的数据根目录是 `%APPDATA%\QuietMusic`（数据库在 `data/mus
 音源包在 `source-bundle/`）。1.0.3 之前这个目录叫 `LightListen`，新版本首次启动时
 会**整目录改名迁移**过来，曲库、收藏、播放历史与已装音源包都会保留；
 万一改名失败（比如目录被占用），程序会**继续使用旧目录**而不是新建一个空目录——
-宁可不迁移，也不会让你看起来像数据没了。
+宁可不迁移，也不会让你看起来像数据没了。macOS / Linux 沿用同一套目录结构，
+不存在这段改名迁移。
 
 卸载应用会清除本地数据。账号数据如需删除，请通过意见反馈联系我们，或直接使用
 下方的**自助注销**。

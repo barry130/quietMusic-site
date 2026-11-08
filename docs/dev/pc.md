@@ -1,13 +1,19 @@
-# qt-pc（Windows 桌面端）
+# qt-pc（Windows / macOS / Linux 桌面端）
 
-Tauri 2 + React 19 + Rust 2021；前端跑在 WebView2 里，取链与音频在 Rust 侧。仓库
+Tauri 2 + React 19 + Rust 2021，**同一份代码按平台编译打包**；前端跑在系统 WebView
+（Windows WebView2 / macOS WKWebView / Linux WebKitGTK）里，取链与音频在 Rust 侧。仓库
 <https://cnb.cool/canace/qt-pc>（GitHub 镜像：<https://github.com/barry130/qt-pc>），
 显示名「轻听」，应用 ID `com.qt.quietmusic`。
 
 ## 环境要求
 
-Windows 10 / 11 + WebView2 Runtime（Win11 自带）；Node ≥ 20 + pnpm；Rust ≥ 1.87（edition 2021，
-需 MSVC 工具链）。
+| 平台 | 要求 |
+|---|---|
+| Windows | Windows 10 / 11 + WebView2 Runtime（Win11 自带）；MSVC 工具链 |
+| macOS | macOS 10.15+；`xcode-select --install` |
+| Linux | Ubuntu 22.04+；`libwebkit2gtk-4.1-dev`、`libgtk-3-dev`、`libayatana-appindicator3-dev`、`librsvg2-dev`、`libasound2-dev` |
+
+三平台共用：Node ≥ 20 + pnpm；Rust ≥ 1.87（edition 2021）。
 
 ## 技术栈
 
@@ -119,8 +125,8 @@ label `source-engine`，加载 `qtres://localhost/engine/index.html`，360 × 24
 Rust 广播 `source-pack-changed` 后引擎页热切换并跑一次真实取链冒烟；引擎页的
 `window.fetch` 被接管，只放行同源站内路径与 Tauri IPC 端点。
 
-播放包内含 **LX 自定义源脚本宿主**，与 Android 端共用同一份产物，
-符合 LX 自定义源协议的脚本无需改动即可装载，两端行为一致。宿主兼容面与
+播放包内含 **LX 自定义源脚本宿主**，与移动端共用同一份产物，
+符合 LX 自定义源协议的脚本无需改动即可装载，各平台行为一致。宿主兼容面与
 两条构建守卫见 [音源包机制](/dev/source-pack)。
 
 ## HTTP Range 流式播放
@@ -145,13 +151,14 @@ Rust 广播 `source-pack-changed` 后引擎页热切换并跑一次真实取链�
 
 ## 打包
 
-`bundle.targets` 是 `["nsis"]`：
+`bundle.targets` 按平台给：Windows 是 `["nsis"]`，macOS 出 app + dmg，Linux 出 deb + AppImage。
 
-| 产物 | 路径 |
+| 平台 | 产物 |
 |---|---|
-| NSIS 安装包 | `src-tauri/target/release/bundle/nsis/QuietMusic_<版本>_x64-setup.exe` |
-| 主程序 | `src-tauri/target/release/quietmusic.exe` |
-| 前端产物 | `dist/`（已打进二进制，无需单独分发） |
+| Windows | `src-tauri/target/release/bundle/nsis/QuietMusic_<版本>_{x64,arm64,x86}-setup.exe` |
+| macOS | `…/bundle/dmg/QuietMusic_<版本>_aarch64.dmg`（Apple Silicon） |
+| Linux | `…/bundle/deb/QuietMusic_<版本>_amd64.deb`、`…/bundle/appimage/QuietMusic_<版本>_amd64.AppImage` |
+| 通用 | 主程序 `…/release/quietmusic(.exe)`；前端产物 `dist/` 已打进二进制，无需单独分发 |
 
 NSIS 用仓库自带模板 `nsis/installer.nsi`（Tauri 官方模板 + 18 行补丁），安装模式
 `currentUser`，语言 `SimpChinese`。补丁让升级或同版本重装**不再弹「系统中已存在…是否卸载」**，
@@ -164,8 +171,15 @@ Get-Process quietmusic -ErrorAction SilentlyContinue | Stop-Process -Force
 
 ## 发版与签名
 
-推送 `v*` 标签触发 `.github/workflows/release.yml`（GitHub）与 `.cnb.yml` 的 `v*` tag 流水线
-（CNB，三架构交叉编译）：构建 NSIS → ed25519 签名并自验 → 创建 Release。
+推送 `v*` 标签触发两条流水线：
+
+- **GitHub Actions**（`.github/workflows/release.yml`）：三个原生 runner 分别出**全部安装包**
+  ——Windows 的 x64 / ARM64 / x86 NSIS、macOS 的 arm64 dmg、Linux 的 deb 与 AppImage，
+  各平台自行签名并自验；
+- **CNB**（`.cnb.yml` 的 `v*` tag 流水线）：等 GitHub Release 出齐后拉取产物，
+  创建 CNB Release 并上传资产。
+
+发布点只有一处（workflow 里的 `publish` job），避免两个渠道各发一半。
 **安装包以 CNB Release 为准**——站点所有下载入口只给 **Release 页地址**，不再给具体资产
 直链（`/-/releases/download/…`）；GitHub Release 仅作镜像备份，站点不引用其下载地址。
 普通 push 只跑 `ci.yml`。
@@ -190,7 +204,8 @@ node scripts/update-sign.mjs verify <exe 路径>
 :::
 
 发版后把「下载地址 / MD5 / fileSize」填进后端管理后台的更新记录：应用内更新检查走后端，
-CNB Release 只托管安装包。
+CNB Release 只托管安装包。**更新记录按平台区分**（Windows / Linux / macOS 各自一条），
+但只有 Windows 走应用内自装，其余两个平台只用到「有新版本」的提示。
 
 ## 安全边界
 
@@ -200,9 +215,18 @@ CNB Release 只托管安装包。
 
 ## 数据位置
 
-用户数据在 `%APPDATA%\QuietMusic`：`data/music.db`（曲库、收藏、歌单、历史、统计、下载）、
-`source-bundle/`（已安装音源包）、`cache/audio/`（在线播放的 Range 缓冲）。1.0.3 之前目录名
-叫 `LightListen`，首次启动新版本时会整目录改名迁移；改名失败则继续用旧目录。
+用户数据按系统惯例存：Windows `%APPDATA%\QuietMusic`、macOS
+`~/Library/Application Support/QuietMusic`、Linux `$XDG_DATA_HOME/QuietMusic`
+（缺省 `~/.local/share/QuietMusic`）。下面这些子目录三平台同名：
+`data/music.db`（曲库、收藏、歌单、历史、统计、下载）、`source-bundle/`（已安装音源包）、
+`cache/audio/`（在线播放的 Range 缓冲）。
+
+日志默认写在**安装目录**下的 `logs`，目录不可写时回落 Windows `%APPDATA%\QuietMusic\logs`、
+macOS `~/Library/Logs/QuietMusic`、Linux `$XDG_STATE_HOME/QuietMusic/logs`
+（缺省 `~/.local/state/QuietMusic/logs`）。
+
+Windows 在 1.0.3 之前目录名叫 `LightListen`，首次启动新版本时会整目录改名迁移；
+改名失败则继续用旧目录。macOS / Linux 没有这段迁移。
 
 ## 常见坑
 

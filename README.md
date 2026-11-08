@@ -28,7 +28,7 @@ docs/
 ├── index.md                    首页
 ├── features.md                 功能介绍
 ├── download.md                 下载与安装
-├── updates.md                  更新说明（两端 3.0.9）
+├── updates.md                  更新说明（各平台 3.0.9）
 ├── source-setup.md             如何设置音源（官方音源包直链在此维护）
 ├── faq.md                      问题答疑
 ├── feedback.md                 反馈与贡献
@@ -170,7 +170,7 @@ CNB 侧流水线记录：仓库 → **Events** 标签页。`notify` 阶段变绿
 | 仓库 | 内容 |
 |---|---|
 | [qt-uniappx](https://cnb.cool/canace/qt-uniappx) | Android / iOS 客户端（GitHub 镜像：[barry130/qt-uniappx](https://github.com/barry130/qt-uniappx)） |
-| [qt-pc](https://cnb.cool/canace/qt-pc) | Windows 桌面端（GitHub 镜像：[barry130/qt-pc](https://github.com/barry130/qt-pc)） |
+| [qt-pc](https://cnb.cool/canace/qt-pc) | Windows / macOS / Linux 桌面端（GitHub 镜像：[barry130/qt-pc](https://github.com/barry130/qt-pc)） |
 
 ## 许可
 

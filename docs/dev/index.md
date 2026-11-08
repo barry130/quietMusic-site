@@ -18,7 +18,7 @@
 
 播放包作者真正需要的是 `qt-sources-sdk`——类型契约、宿主 API、
 [作者指南](/dev/pack-authoring)与示例包。官方包的取链实现不在任何公开仓库里，
-两端都不内置任何第三方取链逻辑，只在运行时装载音源包。
+各平台客户端都不内置任何第三方取链逻辑，只在运行时装载音源包。
 
 ```
         音源包源码（平台无关 TS）
@@ -57,7 +57,7 @@ bundle 要能在 QuickJS（安卓）、JavaScriptCore（iOS）、V8（PC 引擎�
 | chain.json 覆盖层 | `setChainOverlayReader(reader)` | 引擎页 → `invoke("source_chain_overlay")` | 不注入，宿主调 `__qtEntries.loadChain(json)` |
 
 包侧早期曾在链路配置模块里直接 `invoke("source_chain_overlay")`，是 bundle 里唯一的
-Tauri 依赖；改成注入式之后，两端才能真正共用同一份产物。
+Tauri 依赖；改成注入式之后，各平台才能真正共用同一份产物。
 
 ### 包的身份头与签名
 
@@ -68,7 +68,7 @@ Tauri 依赖；改成注入式之后，两端才能真正共用同一份产物�
 ```
 
 产物尾部是签名块 `/*__QT_SIGN__{"alg":…,"sig":…}*/`。签名在构建期对**含身份头的全文**
-计算；两端内置公钥，只对 `play-official` / `meta-official` 这两个保留 id 硬校验——
+计算；两个客户端宿主内置公钥，只对 `play-official` / `meta-official` 这两个保留 id 硬校验——
 验不过一律拒绝安装。第三方包不签名，不受影响。
 
 ---
@@ -79,7 +79,7 @@ Tauri 依赖；改成注入式之后，两端才能真正共用同一份产物�
 |---|---|
 | 怎么在客户端里装音源包、换源、调音质 | [如何设置音源](/source-setup) |
 | 包模型、安装与更新流程、签名与安全闸门 | [音源包机制](/dev/source-pack) |
-| 编译、调试、打包 Windows 桌面端 | [qt-pc（Windows）](/dev/pc) |
+| 编译、调试、打包桌面端（Windows / macOS / Linux） | [qt-pc](/dev/pc) |
 | 在 HBuilderX 里跑 Android / iOS 端 | [qt-uniappx（Android）](/dev/mobile) |
 | 从零写一个第三方音源包 | [音源包作者指南](/dev/pack-authoring) |
 | 手上有洛雪源脚本，想打包成播放包 | [洛雪脚本打包](/dev/lx-pack) |

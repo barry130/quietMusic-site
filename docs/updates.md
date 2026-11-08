@@ -1,15 +1,20 @@
 # 更新说明
 
-两端客户端当前都是 **3.0.9**（versionCode 309）。音源包与客户端版本**互相独立**，
-单独更新互不牵连。
+五个平台的客户端当前都是 **3.0.9**（versionCode 309）：桌面三平台
+（Windows / macOS / Linux）与移动两平台（Android / 鸿蒙 NEXT）共用同一套版本号。
+音源包与客户端版本**互相独立**，单独更新互不牵连。
 
-- Windows：`3.0.9`，[Release 页](https://cnb.cool/canace/qt-pc/-/releases)
-- Android：`3.0.9`，[Release 页](https://cnb.cool/canace/qt-uniappx/-/releases)
+- 桌面端（Windows / macOS / Linux）：`3.0.9`，[Release 页](https://cnb.cool/canace/qt-pc/-/releases)
+- 移动端（Android / 鸿蒙）：`3.0.9`，[Release 页](https://cnb.cool/canace/qt-uniappx/-/releases)
 - 音源包：最新 `2026110802`，直链在[如何设置音源](/source-setup#二、官方音源直链-可直接复制)
 
 ---
 
-## Windows 3.0.9
+## 桌面端 3.0.9（Windows / macOS / Linux）
+
+三联包一次发布：Windows 的 x64 / ARM64 / x86 NSIS、macOS 的 arm64 dmg、
+Linux 的 deb 与 AppImage 都在同一个 Release 标签下。**应用内自动更新仍只在 Windows 提供**，
+macOS / Linux 下载新包覆盖安装即可。
 
 从 1.1.3 直接升到 3.0.9 是一次跨大版本升级。**原有的收藏、歌单、设置与听歌记录全部保留**，
 不需要重新配置；已登录的账号自动沿用。
@@ -59,9 +64,10 @@
 
 ---
 
-## Android 3.0.9
+## 移动端 3.0.9（Android / 鸿蒙）
 
-以下为 3.0.8 → 3.0.9 的变化。
+以下为 3.0.8 → 3.0.9 的变化，安卓与鸿蒙共用同一份代码，能力差异见
+[下载安装](/download) 的鸿蒙端一节。
 
 ### 新增
 
@@ -92,8 +98,9 @@ Release 页保留旧标签，需要回退时也在同一页面取：
 
 | 平台 | 标签 |
 |---|---|
-| Windows（qt-pc） | `v3.0.9`、`v1.1.3`、`v1.1.2`、`v1.1.1`、`v1.1.0` |
+| 桌面端（qt-pc） | `v3.0.9`、`v1.1.3`、`v1.1.2`、`v1.1.1`、`v1.1.0` |
 | Android（qt-uniappx） | `QuietMusic_3.0.9`、`QuietMusic_3.0.8`、`QuietMusic_Android_3.0.7` |
+| 鸿蒙（qt-uniappx） | `QuietMusic_3.0.9`、`QuietMusic_3.0.8`（`QuietMusic_Harmony_3.0.x.app`） |
 
 音源包的版本号是 `YYYYMMDD` + 当天序号（如 `2026110802` = 2026-11-08 第 2 发），
 与客户端版本号**不是一套编号**，不要对照着看。

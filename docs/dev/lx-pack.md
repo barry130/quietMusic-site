@@ -37,7 +37,7 @@ node scripts/build-lx-pack.mjs "我的洛雪源.js" --id my-lx-source
 内嵌的那层「洛雪运行时桥」负责：模拟 `lx.on` / `lx.send` / `lx.request`、
 实现 `utils.crypto`（md5 / AES）与 `utils.buffer`（utf8 / hex / base64），
 并接住脚本里常见的 `process` / `window` 探测与定时器反调试。
-**Android 与 Windows 两端共用同一份产物。**
+**五个平台共用同一份产物。**
 
 ### 它不做的事
 

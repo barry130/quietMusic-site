@@ -1,6 +1,6 @@
 # 用户协议
 
-> **最后更新**：2026-11-08 · 适用于轻听 Android 端与 Windows 桌面端
+> **最后更新**：2026-11-08 · 适用于轻听移动端（Android / 鸿蒙 NEXT）与桌面端（Windows / macOS / Linux）
 
 在使用轻听（以下简称「本软件」）前，请仔细阅读本协议。
 **安装或继续使用本软件，即视为你已阅读并同意以下全部条款。**
@@ -41,8 +41,8 @@ ogg / m4a / aac）、歌词（内嵌与同名 `.lrc`）、播放队列与播放�
 
 | 仓库 | 内容 | 许可 |
 |---|---|---|
-| qt-uniappx | Android / iOS 客户端 | Apache-2.0 + [补充条款](https://cnb.cool/canace/qt-uniappx/-/blob/master/LICENSE-SUPPLEMENTARY.md)（[GitHub 镜像](https://github.com/barry130/qt-uniappx/blob/master/LICENSE-SUPPLEMENTARY.md)） |
-| qt-pc | Windows 桌面端 | Apache-2.0 + [补充条款](https://cnb.cool/canace/qt-pc/-/blob/master/LICENSE-SUPPLEMENTARY.md)（[GitHub 镜像](https://github.com/barry130/qt-pc/blob/master/LICENSE-SUPPLEMENTARY.md)） |
+| qt-uniappx | Android / 鸿蒙 NEXT 客户端（iOS 可编译未发布） | Apache-2.0 + [补充条款](https://cnb.cool/canace/qt-uniappx/-/blob/master/LICENSE-SUPPLEMENTARY.md)（[GitHub 镜像](https://github.com/barry130/qt-uniappx/blob/master/LICENSE-SUPPLEMENTARY.md)） |
+| qt-pc | Windows / macOS / Linux 桌面端 | Apache-2.0 + [补充条款](https://cnb.cool/canace/qt-pc/-/blob/master/LICENSE-SUPPLEMENTARY.md)（[GitHub 镜像](https://github.com/barry130/qt-pc/blob/master/LICENSE-SUPPLEMENTARY.md)） |
 | qt-sources-sdk | 音源包开发的公开面：类型契约、宿主 API、作者指南、示例包 | [MIT](https://cnb.cool/canace/qt-sources-sdk/-/blob/master/LICENSE)（[GitHub 镜像](https://github.com/barry130/qt-sources-sdk/blob/master/LICENSE)） |
 
 仓库入口：[CNB](https://cnb.cool/canace) · [GitHub](https://github.com/barry130)，

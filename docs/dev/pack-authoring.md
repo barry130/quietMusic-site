@@ -38,7 +38,7 @@
 
 如果你的实现本来就是 **LX 自定义源协议**的脚本，那你不一定要按上面的工厂契约重写——
 官方播放包里内置了一个 **LX 自定义源脚本宿主**，这类脚本**无需改动即可被装载**，
-并且在 Android 与 Windows 两端行为一致。
+并且在各平台行为一致。
 
 宿主提供的兼容面（公开的类型声明见 [`qt-sources-sdk` 的 `docs/HOST-API.md`](https://cnb.cool/canace/qt-sources-sdk/-/blob/master/docs/HOST-API.md)
 （[GitHub 镜像](https://github.com/barry130/qt-sources-sdk/blob/master/docs/HOST-API.md)））：
@@ -171,8 +171,8 @@ globalThis.__qtPlayPackFactory = function (host) {
 需要伪造 Referer / UA 就在 `options.headers` 里传——宿主统一执行，你只负责拼参数
 和解析响应。
 
-`host.log` 的落点两端不同：Android 进引擎侧 `console.log`（logcat 可见，不落盘），
-Windows 端引擎面板可见。别把它当持久化日志用。
+`host.log` 的落点移动端与桌面端不同：Android 进引擎侧 `console.log`（logcat 可见，不落盘），
+桌面端引擎面板可见。别把它当持久化日志用。
 
 ---
 
@@ -334,8 +334,8 @@ Windows 端引擎面板可见。别把它当持久化日志用。
   而且引擎里上面那些能力全是空的，动态执行也提不了权
 - 官方包（已过签名校验）命中只记日志不阻断——签名即内容背书
 
-两端的规则表**逐条一致**（Android 的 `pack-safety.uts` 与 Windows 的
-`pack_safety.rs`），改一边必须同步另一边，否则同一个包会在两端得到不同裁决。
+移动端与桌面端的规则表**逐条一致**（Android 的 `pack-safety.uts` 与 Windows 的
+`pack_safety.rs`），改一边必须同步另一边，否则同一个包会在不同平台得到不同裁决。
 
 ### 运行时能力收缴
 

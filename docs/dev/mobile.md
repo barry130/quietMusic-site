@@ -1,9 +1,9 @@
-# qt-uniappx（Android 移动端）
+# qt-uniappx（Android / 鸿蒙移动端）
 
 [UniAppX](https://uniapp.dcloud.net.cn/uni-app-x/)（UVue + UTS + Vapor 编译模式）写的音乐应用，
-一套代码同时出 Android 与 iOS 包。仓库 <https://cnb.cool/canace/qt-uniappx>
-（GitHub 镜像：<https://github.com/barry130/qt-uniappx>），包名
-`com.qt.app`，appid `__UNI__7AC1B12`。
+一套代码同时出 Android、鸿蒙 NEXT 与 iOS 包（iOS 目前只有代码、未发布）。仓库
+<https://cnb.cool/canace/qt-uniappx>（GitHub 镜像：<https://github.com/barry130/qt-uniappx>），
+包名 `com.qt.app`，appid `__UNI__7AC1B12`。
 
 ## 环境要求
 
@@ -12,8 +12,10 @@
 | HBuilderX | 5.x 或更高（README 推荐）；插件声明的引擎下限是 `^4.66` |
 | Node.js | 任意 LTS，只用来跑 `tools/` 下的静态检查 |
 | Android SDK | 通过 HBuilderX 配置；`minSdkVersion 26` / `targetSdkVersion 34` 在 `manifest.json` |
+| DevEco Studio | 只编鸿蒙时需要；配 SDK 6.0.0(20) 及以上，出 `.app` / `.hap` |
 
 仓库没有钉住 JDK 与 Android SDK 的具体版本，由 HBuilderX 本地配置决定。
+**出包必须走 HBuilderX**（本仓库没有打包脚本），CNB 只跑静态检查与回归测试。
 
 ::: danger 标准基座跑不起来
 项目依赖 5 个 `uni_modules` 插件，其中前四个是 UTS 原生插件（`dcloudext.type: "uts"`），
@@ -98,7 +100,7 @@ ut / app_version）与反馈提交（`sys_feedback` 的 platform / device / os�
 
 | 头 | 取值 |
 |---|---|
-| `X-App-Ut` | `app-android` / `app-ios` / `app-windows`（qt-pc）/ `web`（管理台），条件编译选平台 |
+| `X-App-Ut` | `app-android` / `app-harmony` / `app-ios`（未发布）/ `app-windows`·`app-macos`·`app-linux`（qt-pc）/ `web`（管理台），条件编译选平台 |
 | `X-App-Version` | `manifest.json` 的 `versionName` |
 | `X-Device` | `uni.getDeviceInfo().deviceModel`，截断到 128 |
 | `X-OS` | `osName + " " + osVersion`，截断到 64 |
@@ -113,6 +115,31 @@ ut / app_version）与反馈提交（`sys_feedback` 的 platform / device / os�
 探测**不要**带这些头。应用自身升级在 `services/upgrade.ts`：`checkAppUpdate` /
 `checkOfficialVersion`（校验发行来源）/ 下载加速前缀探测（`qt_github_accel`）/ `md5` 校验；
 `channel` 分 `stable|beta`，`updateType` `1` 弹窗、`2` 红点、`3` 无提示。
+
+## 鸿蒙端构建（app-harmony）
+
+`manifest.json` 里的 `app-harmony` 段决定鸿蒙产物：
+
+| 字段 | 值 |
+|---|---|
+| `deviceTypes` | `phone` / `car` / `tablet` |
+| `deviceArchs` | `arm64-v8a` |
+| `bundleName` | `com.qt.music` |
+| `compatibleSdkVersion` / `targetSdkVersion` | `6.0.0(20)` / `6.1.1(24)` |
+
+流程：
+
+1. HBuilderX 选「运行到鸿蒙」/「发行 → 鸿蒙」，模板解到 `unpackage/dist/dev/app-harmony/`；
+2. 把 `harmony-configs/` 覆盖进去——权限、AVSession、隐私声明都在这一层；
+3. DevEco Studio（hvigor）编译出 `.app` / `.hap`；签名材料放 `.harmony-csr/`
+   （已 gitignore，**不入库**）。
+
+代码里的平台分支统一用 `#ifdef APP-HARMONY`，请求头 `X-App-Ut` 取 `app-harmony`；
+`npm run check:harmony-network` 校验鸿蒙端网络配置。
+
+**能力降级**（完整表见仓库 `harmony-configs/README.md`）：倍速只有五档、EQ 不生效、
+桌面歌词由系统 AVSession 绘制（样式跟系统主题）、没有在线音频磁盘缓存、
+本地解码不支持 flac / ape / wma / mp4。
 
 ## UVue 开发约束
 
@@ -155,7 +182,7 @@ ut / app_version）与反馈提交（`sys_feedback` 的 platform / device / os�
 
 ## 音源包引擎
 
-Android 端在 `qt-js-engine`（系统 WebView 的 V8）里执行音源包，契约版本 `HOST_API_VERSION = 1`，
+移动端在 `qt-js-engine`（系统 WebView 的 V8）里执行音源包，契约版本 `HOST_API_VERSION = 1`，
 包侧 `bundleInfo()` 报回的版本对不上就拒绝装载。宿主通过 prelude 注入 `__qtHost.request`，包里
 所有网络请求都经宿主转发，包侧拿不到 `fetch` / `XMLHttpRequest` / `WebSocket`（已收缴，调用即
 抛错）。
@@ -168,7 +195,7 @@ Android 端在 `qt-js-engine`（系统 WebView 的 V8）里执行音源包，契
 - 官方包身份靠 ed25519 尾部签名块（`__QT_SIGN__`）+ 内置公钥硬校验，与安装渠道无关
 - 更新发现走「各包自述 `updateUrl` 探测 + astral manifest」两条路，按包独立节流 4 小时；**只提
   示不安装**：确认后下载 → 校验头 → 替换 → 生效，失败回滚 `.prev`
-- 播放包里内含 **LX 自定义源脚本宿主**，两端共用同一份产物，
+- 播放包里内含 **LX 自定义源脚本宿主**，各平台共用同一份产物，
   符合该协议的脚本无需改动即可装载，安卓侧与 Windows 侧跑同一份脚本、行为一致
 
 启动时 `App.uvue` 的 `onLaunch` 先 `applyLegacyInsets()`（三星 One UI 首屏竞态）、

@@ -4,7 +4,7 @@ layout: home
 hero:
   name: 轻听
   text: 用音乐连接每一刻
-  tagline: 音源包热更新 · 兼容 LX 音源脚本 · Android / Windows 双端
+  tagline: 音源包热更新 · 兼容 LX 音源脚本 · Windows / macOS / Linux / Android / 鸿蒙
   image:
     src: /logo.png
     alt: 轻听
@@ -27,24 +27,25 @@ features:
     details: 在线取链逻辑以「音源包」形式下发。上游接口变了，装个新包就修好，不用等新版客户端。
   - icon: 🧩
     title: 兼容 LX 音源脚本
-    details: 内置 LX 自定义源脚本宿主，兼容的脚本无需改动即可装载，同一份脚本两端生效。
+    details: 内置 LX 自定义源脚本宿主，兼容的脚本无需改动即可装载，同一份脚本全平台生效。
   - icon: 🛡️
     title: 三层安全边界
     details: 装前内容扫描、装时 ed25519 签名、运行时能力收缴——包里只剩一个受管控的网络出口。
   - icon: 🖥️
-    title: 双端同源
-    details: Android 与 Windows 共用同一份音源包产物，一份实现两端生效。
+    title: 全平台同源
+    details: Windows / macOS / Linux / Android / 鸿蒙 NEXT 共用同一份音源包产物，一份实现全平台生效。
   - icon: 🎚️
     title: 音质不虚标
     details: 标准 128k / 高品 320k / 无损 FLAC，按实测码率重标档位、只降不升。
   - icon: 🎨
     title: 体验细节
-    details: 三套皮肤亮暗两版、十段（PC）/ 五段（安卓）均衡器、四种播放页、桌面歌词、私人 FM、播客字幕、AI 助手。两端功能对齐。
+    details: 三套皮肤亮暗两版、十段（PC）/ 五段（安卓）均衡器、四种播放页、桌面歌词、私人 FM、播客字幕、AI 助手。各平台功能对齐。
 ---
 
 ## 这是什么
 
-**轻听**是一个 Android / Windows 双端的音乐应用。装上就能用：扫描音乐目录，
+**轻听**是一个跨五平台的音乐应用：桌面端 **Windows / macOS / Linux**，
+移动端 **Android / 鸿蒙 NEXT**，同一份代码编译。装上就能用：扫描音乐目录，
 播放、歌词、收藏、下载、统计全部可用，这一部分**全程不需要联网**。
 
 在线能力（搜索、歌单、排行榜、每日推荐、在线播放）是**可选增强**，
@@ -66,8 +67,8 @@ features:
 ### 🧩 兼容 LX 自定义源脚本
 
 这是轻听音源体系里最实用的一点。播放包内置一个 **LX 自定义源脚本宿主**：
-只要是按 LX 自定义源协议写的脚本，无需改动即可装载，并在 **Android 与 Windows
-两端跑出同样的结果**。
+只要是按 LX 自定义源协议写的脚本，无需改动即可装载，并在**每一个平台跑出同样的结果**
+（Windows / macOS / Linux / Android / 鸿蒙）。
 
 宿主为了跑通这些脚本做的事（都写在开源仓库里）：
 
@@ -86,7 +87,7 @@ features:
 装上音源包后，搜索、歌单广场、排行榜、新歌速递、每日推荐、歌手页、专辑页、
 逐字歌词全部打开。当前支持 **网易云 / QQ 音乐 / 酷我 / 酷狗 / B 站 / 咪咕** 六个源。
 
-**音源清单由包自己声明**，客户端不内置任何白名单——包里加一行，该源立刻在两端可选、可搜、可播放。
+**音源清单由包自己声明**，客户端不内置任何白名单——包里加一行，该源立刻在全平台可选、可搜、可播放。
 每个源还会声明自己有没有排行榜 / 歌单 / 歌手页 / 专辑 / 新歌流这些能力面，
 没有的入口**自动隐藏**，而不是给你一个空列表。
 
@@ -108,11 +109,11 @@ features:
 扫描本地目录即成曲库，支持 **MP3 / FLAC / WAV / OGG / AAC / M4A**。
 播放队列、四种循环模式、歌词、下载、收藏、听歌统计全部内置。
 
-**Android 与 Windows 功能对齐**，两端都是完整的应用，不是「某一端为主」。
+**移动端与桌面端功能对齐**，每一端都是完整的应用，不是「某一端为主」。
 
 ### 🎙️ 播客、私人 FM 与 AI 助手
 
-除了听歌，两端都长出了别的东西：
+除了听歌，各平台都长出了别的东西：
 
 - **私人 FM**：心动 / 常听 / 探索三档口味，退出时恢复原队列与原播放模式
 - **播客**：RSS 订阅、离线转写与翻译，字幕可同步到桌面歌词窗（Windows）
@@ -125,11 +126,12 @@ features:
 - **三套预置皮肤**：Linen（暖白纸张与珊瑚红）、Graphite（中性石墨）、
   Aurora（蓝紫通透玻璃），各带亮暗两版
 - **四种播放页样式**（Windows）：经典唱片 / 歌词律动 / 专辑画廊 / 纯净歌词
-- **均衡器**：Windows 十段（±12dB 防削波），Android 五段 + 8 种预设
+- **均衡器**：桌面端十段（±12dB 防削波），Android 五段 + 8 种预设；
+  鸿蒙端系统不提供音频效果器，EQ 暂不生效
 - **宽屏适配**：Android 按窗口宽度分窄屏 / 中等 / 宽屏 / 桌面四档，宽屏自动分栏
-- **桌面歌词**：Windows 独立置顶歌词窗（Ctrl+Alt+K 呼出），
-  Android 系统悬浮窗（可锁定穿透）
-- **中英双语界面**（Windows）、命令面板与全局快捷键
+- **桌面歌词**：桌面端独立置顶歌词窗（Ctrl+Alt+K 呼出），
+  Android 系统悬浮窗（可锁定穿透），鸿蒙由系统 AVSession 绘制
+- **中英双语界面**、命令面板与全局快捷键（桌面端）
 
 ---
 
@@ -140,8 +142,8 @@ GitHub 上有同步镜像（[github.com/barry130](https://github.com/barry130)�
 
 | 仓库 | 平台 | 说明 | 仓库 |
 |---|---|---|---|
-| **qt-uniappx** | Android / iOS | UniAppX（UVue + UTS）客户端，含音频内核、悬浮窗歌词、音源包引擎等原生插件 | [CNB](https://cnb.cool/canace/qt-uniappx) · [GitHub](https://github.com/barry130/qt-uniappx) |
-| **qt-pc** | Windows | Tauri 2 + React 19 + Rust 桌面端 | [CNB](https://cnb.cool/canace/qt-pc) · [GitHub](https://github.com/barry130/qt-pc) |
+| **qt-uniappx** | Android / 鸿蒙 NEXT（iOS 可编译） | UniAppX（UVue + UTS）客户端，含音频内核、悬浮窗歌词、音源包引擎等原生插件 | [CNB](https://cnb.cool/canace/qt-uniappx) · [GitHub](https://github.com/barry130/qt-uniappx) |
+| **qt-pc** | Windows / macOS / Linux | Tauri 2 + React 19 + Rust 桌面端，一份代码按平台打包 | [CNB](https://cnb.cool/canace/qt-pc) · [GitHub](https://github.com/barry130/qt-pc) |
 | **qt-sources-sdk** | 平台无关 | 音源包开发的公开面：类型契约、宿主 API、作者指南与示例包 | [CNB](https://cnb.cool/canace/qt-sources-sdk) · [GitHub](https://github.com/barry130/qt-sources-sdk) |
 
 **仓库边界是清晰的**：客户端仓库里没有任何第三方平台取链实现。
@@ -215,7 +217,7 @@ GitHub 上有同步镜像（[github.com/barry130](https://github.com/barry130)�
 
 ::: details 兼容 LX 音源脚本是什么意思？
 播放包里内置了一个 LX 自定义源脚本宿主，符合该协议的自定义源脚本无需改动即可装载，
-并且**同一份脚本在 Android 与 Windows 两端都能跑**。脚本依旧跑在受管控的沙箱里，
+并且**同一份脚本在每个平台都能跑**。脚本依旧跑在受管控的沙箱里，
 只有宿主注入的网络通道可用。详见[如何设置音源](/source-setup)。
 :::
 
@@ -230,13 +232,21 @@ GitHub 上有同步镜像（[github.com/barry130](https://github.com/barry130)�
 并按**实测码率**重标档位（只降不升），不虚标。
 :::
 
-::: details 支持 iOS / 鸿蒙吗？
-iOS **代码层面可编译但没有正式发布**；鸿蒙暂未单独适配。
+::: details 支持哪些系统？
+五个平台都有正式安装包：
+
+- **Windows** 10 / 11（x64 / ARM64 / x86）
+- **macOS** 10.15+（目前是 Apple Silicon 的 dmg）
+- **Linux**（Ubuntu 22.04+ 一类，deb 或 AppImage）
+- **Android** 8.0+
+- **鸿蒙 NEXT**（6.0+，手机 / 平板 / 车机）
+
+iOS **代码层面可编译但没有正式发布**。各平台安装包与差异见[下载安装](/download)。
 :::
 
 ::: details 3.0.9 是一次大版本升级，我的数据还在吗？
 在。Windows 从 1.1.3 升到 3.0.9 只是版本号跨度大，**收藏、歌单、设置、听歌记录与登录状态
-全部沿用**，不需要重新配置。两端这次都改了什么，见[更新说明](/updates)。
+全部沿用**，不需要重新配置。各平台这次都改了什么，见[更新说明](/updates)。
 :::
 
 ::: details 为什么下载页不给具体安装包的链接？

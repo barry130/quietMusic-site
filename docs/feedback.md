@@ -16,8 +16,8 @@ Issue 与 Pull Request 都在这里提。同一份代码在 **GitHub** 上有镜
 
 | 仓库 | CNB（主） | GitHub（镜像） |
 |---|---|---|
-| **qt-uniappx**（Android / iOS 客户端） | [cnb.cool/canace/qt-uniappx](https://cnb.cool/canace/qt-uniappx) | [github.com/barry130/qt-uniappx](https://github.com/barry130/qt-uniappx) |
-| **qt-pc**（Windows 桌面端） | [cnb.cool/canace/qt-pc](https://cnb.cool/canace/qt-pc) | [github.com/barry130/qt-pc](https://github.com/barry130/qt-pc) |
+| **qt-uniappx**（Android / 鸿蒙 NEXT 客户端，iOS 可编译未发布） | [cnb.cool/canace/qt-uniappx](https://cnb.cool/canace/qt-uniappx) | [github.com/barry130/qt-uniappx](https://github.com/barry130/qt-uniappx) |
+| **qt-pc**（Windows / macOS / Linux 桌面端） | [cnb.cool/canace/qt-pc](https://cnb.cool/canace/qt-pc) | [github.com/barry130/qt-pc](https://github.com/barry130/qt-pc) |
 | **qt-sources-sdk**（音源包公开面：契约 / 宿主 API / 指南 / 示例） | [cnb.cool/canace/qt-sources-sdk](https://cnb.cool/canace/qt-sources-sdk) | [github.com/barry130/qt-sources-sdk](https://github.com/barry130/qt-sources-sdk) |
 | **quietMusic-site**（本站） | [cnb.cool/canace/quietMusic-site](https://cnb.cool/canace/quietMusic-site) | [github.com/barry130/quietMusic-site](https://github.com/barry130/quietMusic-site) |
 
@@ -35,15 +35,16 @@ Issue 与 Pull Request 都在这里提。同一份代码在 **GitHub** 上有镜
 | **qt-sources-sdk** | [CNB](https://cnb.cool/canace/qt-sources-sdk/-/issues) · [GitHub](https://github.com/barry130/qt-sources-sdk/issues) |
 | **quietMusic-site** | [CNB](https://cnb.cool/canace/quietMusic-site/-/issues) · [GitHub](https://github.com/barry130/quietMusic-site/issues) |
 
-不知道该提到哪个仓库？**Android 端的问题 → qt-uniappx，Windows 端的问题 → qt-pc**，
-不确定就随便挑一个，我们会移动它。
+不知道该提到哪个仓库？**移动端（Android / 鸿蒙）的问题 → qt-uniappx，
+桌面端（Windows / macOS / Linux）的问题 → qt-pc**，不确定就随便挑一个，我们会移动它。
 
 ### 怎么写一个好 Issue
 
 一个能快速定位的问题报告，通常只需要四行：
 
 ```text
-平台与安装方式   Android 14 / APK 直装（或 Windows 11 / NSIS 安装包）
+平台与安装方式   Android 14 / APK 直装（或 Windows 11 / NSIS、macOS 14 / dmg、
+                Ubuntu 24.04 / deb、HarmonyOS 6.0 / .app）
 复现步骤         打开首页 → 搜索「晴天」→ 点第一首 → 一直转圈
 预期与实际       预期能播放，实际停在缓冲，换第二首正常
 提示原文         照抄界面上出现的报错文字（错误信息里常带关键线索）
@@ -96,8 +97,8 @@ Issue 与 Pull Request 都在这里提。同一份代码在 **GitHub** 上有镜
 - **不要手写派生文件**。桌面端的版本号 / 产品名 / 应用 ID 只在唯一配置源里改，
   其余文件由同步脚本生成；手改会被校验拦下
 - **移动端改完 `.uvue` / UTS 后跑一次静态检查**，并确认图标定义与引用一一对应
-- **音源包的安全规则表两端逐条一致**（Android 与 Windows 各一份实现），改一边必须同步另一边，
-  否则同一个包会在两端得到不同裁决
+- **音源包的安全规则表各平台逐条一致**（移动端与桌面端各一份实现），改一边必须同步另一边，
+  否则同一个包会在不同平台得到不同裁决
 - **不要绕过官方包的构建守卫**。逐字节保全与沙箱挂死看门狗是线上事故的直接产物，
   跳过的后果是脚本自校验被破坏、进而在真机上死循环
 
