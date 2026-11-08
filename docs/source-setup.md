@@ -38,6 +38,8 @@
 
 > 链接挂在 CNB Release 上，**官方发新版本后旧链接会失效（404）**，到时回本页复制新的即可。
 > 官方的两个 bundle 只在 CNB 发行，GitHub 镜像仓没有对应的 Release 资产。
+> **当前官方版本：`2026110802`**（2026-11-08 第 2 发）。已经装过官方包的设备不用回来复制——
+> 设置页「音源包管理」里的**检查更新**会自动比对后端清单并装上新版。
 
 <div class="link-cards">
 
@@ -46,7 +48,7 @@
 <p class="link-card-head"><span class="link-card-badge">数据包</span> <code>meta-official</code> · 搜索 / 歌单 / 榜单 / 歌词 / 封面</p>
 
 ```text
-https://cnb.cool/canace/qt-sources-sdk/-/releases/download/2026100703/meta-bundle.js
+https://cnb.cool/canace/qt-sources-sdk/-/releases/download/2026110802/meta-bundle.js
 ```
 
 </div>
@@ -56,7 +58,7 @@ https://cnb.cool/canace/qt-sources-sdk/-/releases/download/2026100703/meta-bundl
 <p class="link-card-head"><span class="link-card-badge">播放包</span> <code>play-official</code> · 在线播放取链</p>
 
 ```text
-https://cnb.cool/canace/qt-sources-sdk/-/releases/download/2026100703/play-bundle.js
+https://cnb.cool/canace/qt-sources-sdk/-/releases/download/2026110802/play-bundle.js
 ```
 
 </div>

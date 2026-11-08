@@ -166,7 +166,8 @@ Get-Process quietmusic -ErrorAction SilentlyContinue | Stop-Process -Force
 
 推送 `v*` 标签触发 `.github/workflows/release.yml`（GitHub）与 `.cnb.yml` 的 `v*` tag 流水线
 （CNB，三架构交叉编译）：构建 NSIS → ed25519 签名并自验 → 创建 Release。
-**安装包以 CNB Release 为准**（站内下载直链都指向它），GitHub Release 作为备份。
+**安装包以 CNB Release 为准**——站点所有下载入口只给 **Release 页地址**，不再给具体资产
+直链（`/-/releases/download/…`）；GitHub Release 仅作镜像备份，站点不引用其下载地址。
 普通 push 只跑 `ci.yml`。
 
 ```bash

@@ -40,6 +40,7 @@ export default defineConfig({
       {
         text: "更多",
         items: [
+          { text: "更新说明", link: "/updates" },
           { text: "反馈与贡献", link: "/feedback" },
           { text: "用户协议", link: "/agreement" },
           { text: "隐私政策", link: "/privacy" },
@@ -68,6 +69,7 @@ export default defineConfig({
             { text: "首页", link: "/" },
             { text: "功能介绍", link: "/features" },
             { text: "下载安装", link: "/download" },
+            { text: "更新说明", link: "/updates" },
             { text: "如何设置音源", link: "/source-setup" },
           ],
         },

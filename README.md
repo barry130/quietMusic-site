@@ -28,7 +28,10 @@ docs/
 ├── index.md                    首页
 ├── features.md                 功能介绍
 ├── download.md                 下载与安装
+├── updates.md                  更新说明（两端 3.0.9）
+├── source-setup.md             如何设置音源（官方音源包直链在此维护）
 ├── faq.md                      问题答疑
+├── feedback.md                 反馈与贡献
 ├── agreement.md                用户协议
 ├── privacy.md                  隐私政策
 └── dev/
@@ -128,8 +131,14 @@ git remote set-url --add --push origin https://cnb.cool/canace/quietMusic-site.g
 ```
 
 一次 `git push origin main` 会同时推到两个远端。CNB 是**主**，GitHub 是同步镜像：
-站内的仓库、文件、Issue / PR 链接默认给 CNB，**并同时给出 GitHub 镜像**；
-Windows 安装包在两边 Release 上各有一份（同一组文件），Android APK 目前只在 CNB 提供。
+站内的仓库、文件、Issue / PR 链接默认给 CNB，**并同时给出 GitHub 镜像**。
+
+**下载入口的规矩（2026-11-08 起）**：站内**所有下载链接只给 CNB Release 页面**，
+不再给具体资产地址（`/-/releases/download/…`、`/-/files/…`），也不给 GitHub 的下载镜像。
+理由：页面上的入口永远指向最新版本，且不会出现「正文写旧版本、链接还可用」的错位。
+唯一例外是**音源包直链**——它由用户粘贴到客户端输入框里，必须给到具体的 bundle 文件，
+统一在 `docs/source-setup.md` 维护（每次发新包更新那一处即可）。
+
 GitHub 在本机需要走代理、CNB 需要直连，可以按远端单独配：
 
 ```bash

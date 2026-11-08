@@ -130,7 +130,7 @@ ut / app_version）与反馈提交（`sys_feedback` 的 platform / device / os�
 | `aria-*` | 内置元素上会被拒绝并丢弃，当前没有无障碍标签 API |
 | SCSS 变量 | `uni.scss` 的 `$变量`只在 `uni.scss` 内有效，页面 / 组件 `<style>` 里写会报 `property value $x is not valid for color` 并静默丢弃。随主题变化的值走 `theme.ts` + `:class` |
 | 页面外壳 | 根节点必须是 `qt-page-frame`，沉浸式媒体页可传 `:full-width="true"`；业务页面不要再写不透明背景色，否则会盖住皮肤背景和壁纸 |
-| 宽屏 | 默认断点 `720px`，但模拟器经高 DPI 缩放后 `windowWidth` 可能只有 400 左右，所以 `isWide` 也看**横屏**；响应式组件统一用 `uni_modules/qt-ui/composables/use-qt-layout.ts` |
+| 宽屏 | 按窗口宽度分四档：窄屏 `< 600` / 中等 `600–899` / 宽屏 `900–1279` / 桌面 `≥ 1280`；`isWide` 另看横屏（横屏且宽 `≥ 600` 也算宽屏）。模拟器经高 DPI 缩放后 `windowWidth` 可能只有 400 左右，所以不要只按单一断点判断；响应式组件统一用 `uni_modules/qt-ui/composables/use-qt-layout.ts` |
 
 ## 新增一个页面
 
