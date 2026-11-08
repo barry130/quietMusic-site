@@ -189,7 +189,7 @@ globalThis.__qtPlayPackFactory = function (host) {
   但官方数据包经 `__qtEntries.sourceRegistry()` 动态声明源与音质清单，宿主 UI 与
   入参枚举都随数据包版本变化——**你的包应把它当作任意字符串处理，遇到不认识的
   id 抛错即可**
-- `quality`：当前档位 `128` / `320` / `flac`，同样按任意字符串处理
+- `quality`：当前档位 `128` / `320` / `flac` / `flac24bit`（旧宿主还会直接发官方 level 名，如 `hires` / `jymaster`），同样按任意字符串处理
 - `id` 是这首歌在 `platform` 源上的 id。跨源兜底场景下建议先按
   `name` / `singer` 搜索定位
 
@@ -217,9 +217,10 @@ globalThis.__qtPlayPackFactory = function (host) {
 
 ### 关于「实际音质」：不要虚标档位
 
-宿主对取回的地址会做一次 **Range 预检**，其中含**码率判定**。若你请求的是
+宿主对取回的地址会做一次 **Range 预检**，其中含**码率判定**与 **位深判定**。若你请求的是
 `flac` 但实际拿到的是 320k 流，宿主会按实测码率**只降不升**地重标档位，
-下载文件名也用它而不是请求档位。所以：
+下载文件名也用它而不是请求档位。请求 `flac24bit` 时还会读 FLAC STREAMINFO 的
+位深：明明只有 16bit 就不算达标，继续往下一档找，也不会把 16bit 当 24bit 交付。所以：
 
 - 别为了讨好用户硬报高档位——虚标的代价是下载文件名 `.flac` 而内容是 320k
 - 拿不到真无损就老实返回 `quality` 与实际相符的值，或直接抛错
@@ -304,7 +305,7 @@ globalThis.__qtPlayPackFactory = function (host) {
 - [ ] 不含红线词（含字符串字面量里的）；联网只走 `host.request`
 - [ ] 请求头按需伪造；响应体别按 content-type 猜格式
 - [ ] `getPlayUrl` 失败抛带死因的 Error，绝不返回假地址
-- [ ] 返回的 `quality` 与地址实际码率相符（不虚标 flac）
+- [ ] 返回的 `quality` 与地址实际码率相符（不虚标 flac）；声明 `flac24bit` 的源确实是 24bit
 - [ ] 用真机装一遍：能过冒烟、能播放、再发一版能收到更新提示
 - [ ] 分发链接是 **https 直链**（宿主拒绝 http）；`updateUrl` 指向同一文件的最新版
 
