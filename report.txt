@@ -1,7 +1,7 @@
-60ac2b01c25fc5b7b5368882e86617245bc46c9b success 52249796682
+066a727bed096b945f71022cd9bd196efaca3930 success 52284221150
 == step-1.log
 
-added 286 packages in 8s
+added 286 packages in 6s
 npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
 npm warn install-scripts   esbuild@0.19.12 (postinstall: node install.js)
 npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
@@ -19,10 +19,10 @@ npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install
 ✓ building client + server bundles...
 - rendering pages...
 ✓ rendering pages...
-build complete in 2.52s.
+build complete in 3.09s.
 == step-3.log
 
 > quietmusic-site@1.0.0 check:links
 > node scripts/check-links.mjs
 
-pages: 15  links checked: 98  bad links: 0  anchors checked: 1  bad anchors: 0
+pages: 15  links checked: 99  bad links: 0  anchors checked: 1  bad anchors: 0
