@@ -28,8 +28,8 @@ docs/
 ├── index.md                    首页
 ├── features.md                 功能介绍
 ├── download.md                 下载与安装
-├── updates.md                  更新说明（各平台 3.0.9）
-├── source-setup.md             如何设置音源（官方音源包直链在此维护）
+├── updates.md                  更新说明与历史版本
+├── source-setup.md             插件安装、迁移、线路与换源
 ├── faq.md                      问题答疑
 ├── feedback.md                 反馈与贡献
 ├── agreement.md                用户协议
@@ -38,9 +38,9 @@ docs/
     ├── index.md                开发指南总览
     ├── pc.md                   qt-pc（Windows）
     ├── mobile.md               qt-uniappx（Android）
-    ├── source-pack.md          音源包机制
-    ├── pack-authoring.md       音源包作者指南
-    └── lx-pack.md              洛雪（LX）音源脚本打包与使用
+    ├── source-pack.md          平台插件机制
+    ├── pack-authoring.md       平台插件作者指南
+    └── lx-pack.md              旧脚本迁移（保留旧文档链接）
 docs/.vitepress/config.mts      站点配置
 .cnb.yml                        CNB 流水线：push main → EdgeOne Makers Webhook（方式 A'）
 edgeone.json                    EdgeOne Git 集成的构建配置（方式 A）
@@ -136,8 +136,7 @@ git remote set-url --add --push origin https://cnb.cool/canace/quietMusic-site.g
 **下载入口的规矩（2026-11-08 起）**：站内**所有下载链接只给 CNB Release 页面**，
 不再给具体资产地址（`/-/releases/download/…`、`/-/files/…`），也不给 GitHub 的下载镜像。
 理由：页面上的入口永远指向最新版本，且不会出现「正文写旧版本、链接还可用」的错位。
-唯一例外是**音源包直链**——它由用户粘贴到客户端输入框里，必须给到具体的 bundle 文件，
-统一在 `docs/source-setup.md` 维护（每次发新包更新那一处即可）。
+插件入口使用客户端的官方目录，站点正文只维护安装与换源教程。
 
 GitHub 在本机需要走代理、CNB 需要直连，可以按远端单独配：
 

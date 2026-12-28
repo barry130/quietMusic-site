@@ -25,7 +25,7 @@
 |---|---|---|
 | `qt-app-native` | `uts` | 原生能力桥：媒体扫描与删除、公共目录写入、权限查询、设置页跳转、安装 APK |
 | `qt-audio-player` | `uts` | 播放内核：media3 时间线 + 前台服务 + 原生通知栏 + 桌面歌词悬浮窗 |
-| `qt-js-engine` | `uts` | 音源包执行引擎（系统 WebView 的 V8） |
+| `qt-js-engine` | `uts` | 平台插件宿主，对接 Android、iOS、鸿蒙的脚本执行与文件能力 |
 | `qt-stat` | `uts` | 匿名统计采集与批量上报 |
 | `qt-ui` | `component` | Qt UI 组件库；跟随工程一起编译，**不进基座** |
 
@@ -54,7 +54,7 @@ icons defined: 49, referenced: 49**。它不替代编译器——UTS 类型检�
 
 ```
 pages/           页面（34 个，路由表 pages.json；tabBar 只有「发现」「我的」）
-services/        服务层：网络、播放器、桌面歌词、音源包与引擎、升级、公告、统计…
+services/        服务层：网络、播放器、桌面歌词、平台插件与引擎、升级、公告、统计…
 stores/          Pinia 全局状态（player / downloads / dislikes / lyric-offset / source*…）
 uni_modules/     qt-ui（唯一 UI 库）+ qt-app-native / qt-audio-player / qt-js-engine / qt-stat
 composables/ 页面级函数    utils/ 纯工具（lrc.uts）    types/ 类型    static/ 静态资源
@@ -180,33 +180,15 @@ ut / app_version）与反馈提交（`sys_feedback` 的 platform / device / os�
    `npm run check` 判失败。UI 组件一律放 `uni_modules/qt-ui/components/<name>/<name>.uvue`。
 4. 跑 `npm run check`，再做一次真机 HBuilderX 构建，紧凑与宽屏两种视口都看一遍。
 
-## 音源包引擎
+## 平台插件宿主
 
-移动端在 `qt-js-engine`（系统 WebView 的 V8）里执行音源包，契约版本 `HOST_API_VERSION = 1`，
-包侧 `bundleInfo()` 报回的版本对不上就拒绝装载。宿主通过 prelude 注入 `__qtHost.request`，包里
-所有网络请求都经宿主转发，包侧拿不到 `fetch` / `XMLHttpRequest` / `WebSocket`（已收缴，调用即
-抛错）。
+- `services/plugin-files.uts` 管理 `source-plugins/` 下的插件文件与状态，核对大小、摘要、签名、版本及身份。
+- `services/plugin-catalog.uts` 查询目录、暂存文件并在确认后提交。应用服务请求与第三方文件下载使用独立通道。
+- `services/source-engine.uts` 装载 API 2 宿主，注册已核验的平台工厂。Android、iOS 和鸿蒙通过 `qt-js-engine` 提供运行环境。
+- `services/plugin-routes.ts` 管理每个平台的优先级、借用列表、数据开关与 HTTP 模板；`services/plugin-route-sync.ts` 只同步公开偏好。
+- 原来的设置页路径继续支持已有导航链接，页面内容为插件中心。
 
-- JS→原生的通信是**轮询队列**：JS 把待办推进队列，原生每 20ms 拉一次。`evaluateJavascript` 拿
-  不到 Promise 的值也不回传异常，所以只求值**同步版**，错误靠信封回传；进出引擎的字符串强制
-  ASCII，出引擎的中文在 UTS 侧还原
-- 包体与状态落在 `filesDir/source-bundle/`（`state.json` schema 3 + `install/<packId>/`），不放
-  uni storage——包体约 2MB，storage 是给小数据的
-- 官方包身份靠 ed25519 尾部签名块（`__QT_SIGN__`）+ 内置公钥硬校验，与安装渠道无关
-- 更新发现走「各包自述 `updateUrl` 探测 + astral manifest」两条路，按包独立节流 4 小时；**只提
-  示不安装**：确认后下载 → 校验头 → 替换 → 生效，失败回滚 `.prev`
-- 播放包里内含 **LX 自定义源脚本宿主**，各平台共用同一份产物，
-  符合该协议的脚本无需改动即可装载，安卓侧与 Windows 侧跑同一份脚本、行为一致
-
-启动时 `App.uvue` 的 `onLaunch` 先 `applyLegacyInsets()`（三星 One UI 首屏竞态）、
-`refreshQtLayout(720)`、恢复各 store，再 `prewarmSourceEngine()` 装包（失败静默），3 秒后探测更新。
-
-::: details 性能教训：UTS 里不要逐字符处理字符串
-UTS 把 `number` 装箱成 `kotlin.Number`，逐字符循环实测 **~3.3 µs / 字符**；`String.replace(RegExp,
-replacer)` 更糟——它落到 `kotlin.text.Regex.replace`，**每次命中跨 UTS 调一次闭包（150–370 µs）**，
-405 KB 要 20.5 s。终方案「单引号字面量 + `search()` 空扫短路」实测 4 ms（原 1238 ms），首屏中位
-4915 ms → 1249 ms。
-:::
+涉及原生文件、摘要、验签或执行环境时，请重建自定义基座。在真机分别验证安装、首次播放、切后台、进程重启、回退与卸载。
 
 ## 常见问题
 
@@ -216,7 +198,7 @@ replacer)` 更糟——它落到 `kotlin.text.Regex.replace`，**每次命中跨
 
 ## 下一步
 
-- 音源包怎么装、怎么签名 → [音源包机制](/dev/source-pack)
-- 想自己写一个播放包 → [音源包作者指南](/dev/pack-authoring)
+- 平台插件怎么装、怎么签名 → [平台插件机制](/dev/source-pack)
+- 开发声明式接口 → [插件作者指南](/dev/pack-authoring)
 - 桌面端怎么构建 → [qt-pc（Windows）](/dev/pc)
 - 连不上、装不上、取不到链 → [问题答疑](/faq)

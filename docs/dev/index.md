@@ -1,88 +1,26 @@
 # 开发指南
 
-想跑起来改代码、或写自己的音源包，从这里开始。
+想跑起来改代码、或写自己的平台插件，从这里开始。
 
 ---
 
 ## 仓库与边界
 
-代码托管在 **CNB**（[反馈与贡献](/feedback)里有完整入口），GitHub 上是同步镜像。
-音源包的取链实现不在客户端仓库里；播放包作者需要的类型契约、宿主 API 与示例包
-单独拆在接口仓 `qt-sources-sdk`。
+| 仓库 | 入口 |
+|---|---|
+| [qt-pc](https://cnb.cool/canace/qt-pc) | Tauri 2、React、Rust 桌面客户端与原生播放引擎 |
+| [qt-uniappx](https://cnb.cool/canace/qt-uniappx) | UniAppX、UVue、UTS 移动客户端与各系统原生模块 |
+| [qt-sources-sdk](https://cnb.cool/canace/qt-sources-sdk) | 平台契约、API 2 宿主、校验工具、声明式 HTTP 示例 |
 
-| 仓库 | 面向平台 | 技术栈 | 产物 | 仓库 |
-|---|---|---|---|---|
-| **qt-uniappx** | Android / iOS | UniAppX：`.uvue` 页面 + UTS 服务 + Vapor 渲染，Vue 3 组合式 API，Pinia 管全局状态 | Android 安装包 / iOS 包 | [CNB](https://cnb.cool/canace/qt-uniappx) · [GitHub](https://github.com/barry130/qt-uniappx) |
-| **qt-pc** | Windows | Tauri 2（Rust 后端 + WebView2 前端）+ React 19 + Rust 2021 | NSIS 安装包 `QuietMusic_<版本>_x64-setup.exe` | [CNB](https://cnb.cool/canace/qt-pc) · [GitHub](https://github.com/barry130/qt-pc) |
-| **qt-sources-sdk** | 平台无关 | 纯类型 + 文档，MIT | `contract.ts`、`host-api.ts`、作者指南、示例包 | [CNB](https://cnb.cool/canace/qt-sources-sdk) · [GitHub](https://github.com/barry130/qt-sources-sdk) |
-
-播放包作者真正需要的是 `qt-sources-sdk`——类型契约、宿主 API、
-[作者指南](/dev/pack-authoring)与示例包。官方包的取链实现不在任何公开仓库里，
-各平台客户端都不内置任何第三方取链逻辑，只在运行时装载音源包。
-
-```
-        音源包源码（平台无关 TS）
-                 │  构建
-                 ▼
-    ┌────────────────────────────┐
-    │ meta-bundle.js  (~229 KB)  │  数据面：搜索/歌单/歌词/封面/榜单
-    │ play-bundle.js  (~1.4 MB)  │  取链面：各平台取链 + 线路执行器
-    └────────────────────────────┘
-          ▲                    ▲
-          │ ESM 动态 import     │ 模块脚本执行
-          │                    │（顶层自注册 __qtEntries）
-      qt-pc（引擎页）      qt-uniappx（qt-js-engine / WebView V8）
-```
-
-两个包的产出格式不同，这是有意的：
-
-- `meta-bundle.js` 以 **ESM** 产出（`format: "es"`），PC 侧直接
-  `import()`；负责搜索、歌单、专辑、歌手、榜单、歌词、封面等数据面接口。
-- `play-bundle.js` 以 **IIFE** 产出（`format: "iife"`，全局名 `qtPlayBundle`）。
-  这是硬要求：它由数据包侧的 `installPlayPack(code)` 用
-  `new Function(code)()` 求值，顶层不能出现 `import` / `export`。
-- 两者 target 都是 `es2020`（部分混淆脚本用到 BigInt），且**不压缩**（`minify: false`）。
-- 构建期还会追加身份头与签名块，宿主不执行包体就能读出身份。
-
-### 为什么要平台无关
-
-包侧代码**不得** import 主应用或 Tauri 专有 API——
-bundle 要能在 QuickJS（安卓）、JavaScriptCore（iOS）、V8（PC 引擎页）里原样跑。
-当前它的对外依赖数是 **0**（`package.json` 没有 `dependencies`）。宿主能力一律靠注入：
-
-| 宿主能力 | 注入点 | qt-pc 的实现 | qt-uniappx 的实现 |
-|---|---|---|---|
-| HTTP（`request`） | `createSourceLayer(deps)` / `registerQtEntries(host)` | 引擎页 → `invoke("builtin_request")`（Rust reqwest） | prelude → `__qtHost.request` |
-| 平台号（`platform`） | 同上 | `1103`（Windows） | `1101`（Android）/ `1102`（iOS） |
-| chain.json 覆盖层 | `setChainOverlayReader(reader)` | 引擎页 → `invoke("source_chain_overlay")` | 不注入，宿主调 `__qtEntries.loadChain(json)` |
-
-包侧早期曾在链路配置模块里直接 `invoke("source_chain_overlay")`，是 bundle 里唯一的
-Tauri 依赖；改成注入式之后，各平台才能真正共用同一份产物。
-
-### 包的身份头与签名
-
-产物首行是一段注释形式的包头，宿主**不执行包体**即可读取身份：
-
-```js
-/*__QT_PACK__{"kind":"play","id":"play-official","name":"官方播放包","versionCode":<YYYYMMDD+2位序号>,…}*/
-```
-
-产物尾部是签名块 `/*__QT_SIGN__{"alg":…,"sig":…}*/`。签名在构建期对**含身份头的全文**
-计算；两个客户端宿主内置公钥，只对 `play-official` / `meta-official` 这两个保留 id 硬校验——
-验不过一律拒绝安装。第三方包不签名，不受影响。
-
----
+官方插件按平台独立构建，客户端从目录或文件安装。第三方平台通过声明式 HTTP 接口提供数据和线路。宿主统一管理同曲匹配、权限和路由。
 
 ## 我该读哪一页
 
-| 你想了解 | 页面 |
-|---|---|
-| 怎么在客户端里装音源包、换源、调音质 | [如何设置音源](/source-setup) |
-| 包模型、安装与更新流程、签名与安全闸门 | [音源包机制](/dev/source-pack) |
-| 编译、调试、打包桌面端（Windows / macOS / Linux） | [qt-pc](/dev/pc) |
-| 在 HBuilderX 里跑 Android / iOS 端 | [qt-uniappx（Android）](/dev/mobile) |
-| 从零写一个第三方音源包 | [音源包作者指南](/dev/pack-authoring) |
-| 手上有洛雪源脚本，想打包成播放包 | [洛雪脚本打包](/dev/lx-pack) |
+- [安装、排序与换源](/source-setup)
+- [平台插件机制](/dev/source-pack)
+- [声明式插件作者指南](/dev/pack-authoring)
+- [旧脚本迁移](/dev/lx-pack)
+- [桌面端](/dev/pc) · [移动端](/dev/mobile)
 
 ---
 
@@ -90,8 +28,8 @@ Tauri 依赖；改成注入式之后，各平台才能真正共用同一份产�
 
 | 目标 | 需要准备 |
 |---|---|
-| 通用 | Node.js ≥ 20、pnpm（qt-pc 的脚本按 pnpm 写；qt-uniappx 用 npm） |
-| qt-pc | Windows 10 / 11、WebView2 Runtime（Win11 自带）、Rust ≥ 1.87（edition 2021，含 MSVC 工具链） |
+| 通用 | 以各项目清单和锁文件为准。桌面端使用 Node.js 26 LTS 与 pnpm 12，移动端使用 npm |
+| qt-pc | Rust 2024，工具链版本见 `rust-toolchain.toml`。Windows 需要 WebView2 和 MSVC |
 | qt-uniappx | HBuilderX 5.x 或更高版本、Android SDK 或 iOS 工具链、真机 / 模拟器 |
 
 ::: warning qt-uniappx 必须用自定义基座
@@ -120,8 +58,7 @@ Tauri 依赖；改成注入式之后，各平台才能真正共用同一份产�
 
 ### qt-sources-sdk
 
-纯类型 + 文档的公开仓（MIT），`package.json` 为 private、不发布 npm。
-播放包作者只需要它：类型契约、宿主 API 声明、[作者指南](/dev/pack-authoring)与示例包。
+在 SDK 中运行 `node scripts/plugin-check.mjs examples/radio.qtplugin` 可校验示例文件。把地址和字段映射换成自己的服务后，再按[作者指南](/dev/pack-authoring)验证。
 
 ### qt-uniappx
 
@@ -141,7 +78,7 @@ Tauri 依赖；改成注入式之后，各平台才能真正共用同一份产�
 |---|---|
 | qt-pc | `app.config.json` 的 `version.name` / `version.code` |
 | qt-uniappx | `manifest.json` 的 `versionName` / `versionCode` |
-| 音源包 | 由包的构建工程在构建配置里定义（`packs.meta` / `packs.play`） |
+| 平台插件 | 每个平台清单的 `versionCode` 与 `versionName` |
 
 具体取值以各仓库文件为准，这里不抄一份（抄了就会过期）。
 
@@ -173,8 +110,7 @@ pnpm config:check    # 只校验（已挂进 build / test：手改派生文件�
 - `qt-pc`：只改 `app.config.json` 的 `version.name` 与 `version.code` 两行，
   二者自洽性由单测校验
 - `qt-uniappx`：`manifest.json` 的 `versionName` / `versionCode`
-- 音源包：`versionCode` **必须单调递增**，格式为 `YYYYMMDD` + 2 位序号，
-  且不得低于已发布的最大值。忘了 +1，用户永远收不到更新
+- 平台插件按插件 ID 和渠道独立递增 `versionCode`，已公开的文件保持内容固定。
 
 ### 本机命令可能被 pnpm 拦
 
@@ -200,9 +136,9 @@ node node_modules/typescript/bin/tsc --noEmit
 
 ## 下一步
 
-- 想在客户端里装音源包 → [如何设置音源](/source-setup)
+- 想在客户端里安装平台插件 → [如何设置音源](/source-setup)
 - 动手改桌面端 → [qt-pc（Windows）](/dev/pc)
 - 动手改移动端 → [qt-uniappx（Android）](/dev/mobile)
-- 写自己的音源包 → [音源包作者指南](/dev/pack-authoring)
-- 把洛雪源脚本打成播放包 → [洛雪脚本打包](/dev/lx-pack)
+- 写自己的平台插件 → [平台插件作者指南](/dev/pack-authoring)
+- 迁移旧脚本 → [迁移指南](/dev/lx-pack)
 - 连接不上、装不上、取不到链 → [问题答疑](/faq)
