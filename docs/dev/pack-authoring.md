@@ -125,7 +125,9 @@ node scripts/plugin-check.mjs release.qtplugin --key-file unlock.txt
 
 ### 校验官方密文
 
-拿到官方加密文件和配套的 `plugins.json` 后，可在 SDK 目录中离线检查。第一条命令校验公开记录的签名与密文摘要。拥有单文件解锁码时，第二条还能在内存中检查内层脚本签名与清单。请按实际文件位置调整路径。
+新版轻听从官方目录安装受支持的加密插件时，由客户端自动获取单文件授权，校验内层签名后加载。直接导入的文件和第三方插件保留手动解锁流程。第三方作者可使用上文的加密工具独立分发。
+
+发行人员拿到官方加密文件和配套的 `plugins.json` 后，可在 SDK 目录中离线检查。第一条命令校验公开记录的签名、授权信封字段与密文摘要。持有单文件维护码时，第二条可在内存中复验内层脚本签名与清单。请按实际文件位置调整路径。
 
 ```sh
 node scripts/plugin-check.mjs quietmusic.wyy.qtplugin --catalog plugins.json

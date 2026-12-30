@@ -111,6 +111,8 @@ src-tauri/src/
 
 MusicFree 订阅由 `source_install.rs` 识别并按地址去重。`src/source-scripts/source-update.ts` 在预览时核对订阅条目和选中文件。`src-tauri/src/source_install/compat.rs` 管理兼容脚本与加密插件的安装流程。路由宿主与 QuickJS 运行时源自 SDK，修改后用 SDK 的 `npm run sync -- --check` 检查镜像。
 
+自动授权入口在 `src-tauri/src/source_install/grant.rs`。官方目录请求声明 `grantVersion=1`，宿主对标有这一能力的密文向 `app/source/authorize` 申请单文件授权。原生层检查文件摘要、内层签名和清单，在安装成功后将授权保存在当前系统的凭据存储中。第三方目录、手动导入和历史加密文件继续使用文件解锁码。
+
 [平台插件机制](/dev/source-pack) · [配置与迁移](/source-setup)
 
 ## HTTP Range 流式播放
