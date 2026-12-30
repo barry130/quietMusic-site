@@ -123,6 +123,17 @@ node scripts/plugin-check.mjs release.qtplugin --key-file unlock.txt
 
 工具会先读取并校验插件，用 AES-256-GCM 和随机密钥生成密文。完整脚本和加密交付文件均须在 4 MiB 以内。只发布 `release.qtplugin`，通过独立渠道交付 `unlock.txt` 中的 `qt1_` 解锁码。保留订阅 JSON 为明文。重启或锁定后需要重新解锁。加密文件沿用原插件的权限。拥有解锁码且控制运行设备的人仍可能读取明文。
 
+### 校验官方密文
+
+拿到官方加密文件和配套的 `plugins.json` 后，可在 SDK 目录中离线检查。第一条命令校验公开记录的签名与密文摘要。拥有单文件解锁码时，第二条还能在内存中检查内层脚本签名与清单。请按实际文件位置调整路径。
+
+```sh
+node scripts/plugin-check.mjs quietmusic.wyy.qtplugin --catalog plugins.json
+node scripts/plugin-check.mjs quietmusic.wyy.qtplugin --key-file ../keys/wyy.unlock
+```
+
+官方签名由发行方生成。第三方加密插件沿用原来的权限与运行环境。
+
 ## 调试与迁移
 
 用合成歌曲验证搜索、URL 编码、歌词与封面，再测试线路降档、跨平台匹配、停用和卸载。测试 URL 应返回真正的音频并正确回应 Range。示例域名用于演示字段映射，需替换为作者有权使用的服务。旧版双包请按平台拆分。兼容脚本可直接预览原始 `.js`，详见[脚本迁移](/dev/lx-pack#旧脚本迁移)。
