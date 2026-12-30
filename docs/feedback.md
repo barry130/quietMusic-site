@@ -18,7 +18,7 @@ Issue 与 Pull Request 都在这里提。同一份代码在 **GitHub** 上有镜
 |---|---|---|
 | **qt-uniappx**（Android / 鸿蒙 NEXT 客户端，iOS 可编译未发布） | [cnb.cool/canace/qt-uniappx](https://cnb.cool/canace/qt-uniappx) | [github.com/barry130/qt-uniappx](https://github.com/barry130/qt-uniappx) |
 | **qt-pc**（Windows / macOS / Linux 桌面端） | [cnb.cool/canace/qt-pc](https://cnb.cool/canace/qt-pc) | [github.com/barry130/qt-pc](https://github.com/barry130/qt-pc) |
-| **qt-sources-sdk**（音源包公开面：契约 / 宿主 API / 指南 / 示例） | [cnb.cool/canace/qt-sources-sdk](https://cnb.cool/canace/qt-sources-sdk) | [github.com/barry130/qt-sources-sdk](https://github.com/barry130/qt-sources-sdk) |
+| **qt-sources-sdk**（平台插件公开面：契约 / 宿主 API / 指南 / 示例） | [cnb.cool/canace/qt-sources-sdk](https://cnb.cool/canace/qt-sources-sdk) | [github.com/barry130/qt-sources-sdk](https://github.com/barry130/qt-sources-sdk) |
 | **quietMusic-site**（本站） | [cnb.cool/canace/quietMusic-site](https://cnb.cool/canace/quietMusic-site) | [github.com/barry130/quietMusic-site](https://github.com/barry130/quietMusic-site) |
 
 ---
@@ -52,14 +52,13 @@ Issue 与 Pull Request 都在这里提。同一份代码在 **GitHub** 上有镜
 
 补充这些会更快：
 
-- **音源包版本**（设置 → 音源包管理里能看到）与**应用版本**（关于页）
+- **插件标识、版本**（插件中心可查）、**应用版本**（关于页）、系统、用途和尝试过的线路
 - 具体**歌曲名 + 音源**（例如「《晴天》 / 网易云」）
 - **偶发还是必现**；换源 / 换歌之后是否还复现
 - 在线取链类问题，说明当时的**网络环境**（移动网络 / 家庭宽带 / 是否开了代理）
 
 ::: warning 请勿在 Issue 里粘贴敏感信息
-**不要**贴账号密码、token、手机号、邮箱验证码，也不要上传完整的音源包文件——
-那类内容我们无法处理，也不希望它出现在公开页面。
+请注明导入方式和失败阶段，例如读取订阅、预览、解锁或播放。请勿贴出账号凭据、验证码、解锁码、完整插件文件、私人订阅地址或自定义请求参数。
 :::
 
 ---
@@ -86,7 +85,7 @@ Issue 与 Pull Request 都在这里提。同一份代码在 **GitHub** 上有镜
 1. **先开一个 Issue 说清楚你要做什么**——尤其是较大的改动。
    避免你写完了才发现方向不合，或者已经有人在做同一件事。
 2. **读对应仓库的说明与文档**：移动端 → [qt-uniappx（Android）](/dev/mobile)，
-   桌面端 → [qt-pc（Windows）](/dev/pc)，音源包 → [音源包作者指南](/dev/pack-authoring)，
+   桌面端 → [qt-pc（Windows）](/dev/pc)，平台插件 → [平台插件作者指南](/dev/pack-authoring)，
    开发总览 → [开发指南](/dev/)。
 3. **保持改动聚焦**：一个 PR 解决一件事。顺手的大重构请单独提。
 
@@ -97,16 +96,14 @@ Issue 与 Pull Request 都在这里提。同一份代码在 **GitHub** 上有镜
 - **不要手写派生文件**。桌面端的版本号 / 产品名 / 应用 ID 只在唯一配置源里改，
   其余文件由同步脚本生成；手改会被校验拦下
 - **移动端改完 `.uvue` / UTS 后跑一次静态检查**，并确认图标定义与引用一一对应
-- **音源包的安全规则表各平台逐条一致**（移动端与桌面端各一份实现），改一边必须同步另一边，
-  否则同一个包会在不同平台得到不同裁决
-- **不要绕过官方包的构建守卫**。逐字节保全与沙箱挂死看门狗是线上事故的直接产物，
-  跳过的后果是脚本自校验被破坏、进而在真机上死循环
+- 平台插件 API、宿主和目录协议需要在 SDK、桌面端与移动端共同核对，测试中使用合成数据。
+- 调整安装、版本回退或权限时，补充文件校验、用户确认和状态恢复的回归用例。
 
 ### PR 描述里写清楚
 
 - 解决了什么问题（关联的 Issue 编号）
 - 怎么验证的（跑了什么命令 / 在什么设备上试过）
-- 有没有影响已有行为，特别是**音源包契约、签名校验、安全扫描**这几处
+- 对平台契约、验签、账号授权、数据来源和跨平台换源的影响
 
 ---
 
@@ -133,6 +130,6 @@ Issue 与 Pull Request 都在这里提。同一份代码在 **GitHub** 上有镜
 ## 相关
 
 - [问题答疑](/faq) —— 提 Issue 前先看这里
-- [如何设置音源](/source-setup) —— 装包、换源、音质设置
+- [如何设置音源](/source-setup) —— 安装插件、换源、音质设置
 - [开发指南](/dev/) —— 环境准备与仓库边界
 - [用户协议](/agreement) · [隐私政策](/privacy)

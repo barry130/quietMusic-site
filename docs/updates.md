@@ -1,12 +1,10 @@
 # 更新说明
 
-五个平台的客户端当前都是 **3.0.9**（versionCode 309）：桌面三平台
-（Windows / macOS / Linux）与移动两平台（Android / 鸿蒙 NEXT）共用同一套版本号。
-音源包与客户端版本**互相独立**，单独更新互不牵连。
+本页保留历史版本说明。可下载的版本、支持的平台与附件以对应 Release 页面为准。
 
-- 桌面端（Windows / macOS / Linux）：`3.0.9`，[Release 页](https://cnb.cool/canace/qt-pc/-/releases)
-- 移动端（Android / 鸿蒙）：`3.0.9`，[Release 页](https://cnb.cool/canace/qt-uniappx/-/releases)
-- 音源包：最新 `2026110802`，直链在[如何设置音源](/source-setup#二、官方音源直链-可直接复制)
+- [桌面端（Windows / macOS / Linux）](https://cnb.cool/canace/qt-pc/-/releases)
+- [移动端（Android / 鸿蒙）](https://cnb.cool/canace/qt-uniappx/-/releases)
+- 带兼容脚本入口的新版客户端支持按平台独立安装和更新插件、LX 播放线路与 MusicFree 订阅。详见[插件安装与换源](/source-setup)。
 
 ---
 
@@ -58,8 +56,7 @@ macOS / Linux 下载新包覆盖安装即可。
 - 反馈信息把 Windows 11 识别成 Windows 10。
 
 ::: tip 升级提示
-音源能力仍由第三方音源包提供，应用不内置也不分发。升级后若某个平台不可用，
-到「设置 → 音源包」安装或更新对应包即可。
+以上是 3.0.9 的历史说明。新版客户端请通过「设置 → 插件中心」管理平台。
 :::
 
 ---
@@ -102,13 +99,12 @@ Release 页保留旧标签，需要回退时也在同一页面取：
 | Android（qt-uniappx） | `QuietMusic_3.0.9`、`QuietMusic_3.0.8`、`QuietMusic_Android_3.0.7` |
 | 鸿蒙（qt-uniappx） | `QuietMusic_3.0.9`、`QuietMusic_3.0.8`（`QuietMusic_Harmony_3.0.x.app`） |
 
-音源包的版本号是 `YYYYMMDD` + 当天序号（如 `2026110802` = 2026-11-08 第 2 发），
-与客户端版本号**不是一套编号**，不要对照着看。
+每个平台独立维护插件版本。安装时请同时核对平台名称、适配系统与应用版本。
 
 ---
 
 ## 下一步
 
 - [下载安装](/download) —— 拿到最新客户端
-- [如何设置音源](/source-setup) —— 装音源包、换源、调音质
+- [如何设置音源](/source-setup) —— 安装平台插件、换源、调音质
 - [问题答疑](/faq) —— 升级后遇到问题的排查顺序

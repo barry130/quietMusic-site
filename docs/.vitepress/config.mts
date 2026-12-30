@@ -9,7 +9,7 @@ export default defineConfig({
   base,
   title: "轻听",
   description:
-    "轻听（QuietMusic）—— Android / Windows 双端音乐应用。音源包热更新，兼容 LX 音源脚本，接口失效无需重装客户端。",
+    "轻听（QuietMusic）跨平台音乐应用。按平台安装插件，选择播放线路、换源规则和数据来源。",
   lang: "zh-CN",
   cleanUrls: true,
   lastUpdated: true,
@@ -24,7 +24,7 @@ export default defineConfig({
       {
         property: "og:description",
         content:
-          "Android / Windows 双端音乐应用，音源包热更新，兼容 LX 音源脚本",
+          "轻听跨平台音乐应用，支持平台插件、自定义播放线路和数据来源",
       },
     ],
   ],
@@ -54,11 +54,11 @@ export default defineConfig({
           text: "开发指南",
           items: [
             { text: "总览与仓库边界", link: "/dev/" },
-            { text: "音源包机制", link: "/dev/source-pack" },
-            { text: "qt-pc（Windows）", link: "/dev/pc" },
-            { text: "qt-uniappx（Android）", link: "/dev/mobile" },
-            { text: "音源包作者指南", link: "/dev/pack-authoring" },
-            { text: "洛雪脚本打包", link: "/dev/lx-pack" },
+            { text: "平台插件机制", link: "/dev/source-pack" },
+            { text: "qt-pc（桌面端）", link: "/dev/pc" },
+            { text: "qt-uniappx（移动端）", link: "/dev/mobile" },
+            { text: "平台插件作者指南", link: "/dev/pack-authoring" },
+            { text: "LX、MusicFree 与订阅", link: "/dev/lx-pack" },
           ],
         },
       ],

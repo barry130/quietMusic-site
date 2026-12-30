@@ -13,20 +13,20 @@ Tauri 2 + React 19 + Rust 2021，**同一份代码按平台编译打包**；前�
 | macOS | macOS 10.15+；`xcode-select --install` |
 | Linux | Ubuntu 22.04+；`libwebkit2gtk-4.1-dev`、`libgtk-3-dev`、`libayatana-appindicator3-dev`、`librsvg2-dev`、`libasound2-dev` |
 
-三平台共用：Node ≥ 20 + pnpm；Rust ≥ 1.87（edition 2021）。
+三平台共用 Node.js 26 LTS、pnpm 12 与 Rust 2024。准确版本见 `package.json` 和 `rust-toolchain.toml`。
 
 ## 技术栈
 
 | 层 | 选型 |
 |---|---|
-| 框架 | Tauri 2（`=2.12.1`，启用 `tray-icon`） |
-| 前端 | React 19.1 + TS 5.8 + Vite 6.3 + Tailwind v4 + Zustand 5 + TanStack Router |
-| 音频 | `rodio` 0.22.2（`symphonia-all`）+ `cpal` 0.17 输出，`symphonia` 0.5 解码 |
-| 数据 | `rusqlite` 0.40（`bundled`，自带 SQLite） |
+| 框架 | Tauri 2（启用 `tray-icon`） |
+| 前端 | React 19 + TypeScript 7 + Vite 8 + Tailwind v4 + Zustand 5 + TanStack Router |
+| 音频 | `rodio` 0.23、`cpal` 0.18、`symphonia` 0.6 |
+| 数据 | `rusqlite` 0.44（`bundled`，自带 SQLite） |
 | 网络 | `reqwest` 0.13（关闭默认特性，走 `rustls`） |
-| 系统集成 | `souvlaki` 0.8（SMTC 媒体控制 / 硬件媒体键）、`windows` 0.62 |
+| 系统集成 | 系统媒体控件、托盘、全局快捷键、窗口及通知 |
 
-主窗口只管界面与本地库；取链、解码、下载都在 Rust 侧，前端统一走 `src/services/ipc.ts`。
+主窗口负责界面和操作。平台插件通过独立引擎页取链，Rust 侧负责下载、解码、播放和文件校验。
 
 ## 配置只改一处
 
@@ -103,31 +103,15 @@ src-tauri/src/
   source_window.rs ← 隐藏的「音源引擎」窗口
 ```
 
-## 音源包在 PC 端怎么加载
+## 桌面端插件加载
 
-PC 端把 bundle 交给一个**隐藏窗口**执行：`source_window.rs` 动态创建（不进 `tauri.conf.json`），
-label `source-engine`，加载 `qtres://localhost/engine/index.html`，360 × 240、不可见、无边框、
-跳过任务栏。引擎页由 `qtres://` 内嵌分发，无 CSP 注入，可自由动态 `import()`；它与主窗口只走
-事件 `source-engine-request` / `source-engine-response`。
+在 `src-tauri/src/source_install.rs` 中校验文件和签名，预览后确认安装。状态保存到 `source-plugins/`，包含启停、固定、上一版本和按平台设置的线路。引擎页只读取当前版本核验通过的插件。
 
-| kind | 用途 | 超时 |
-|---|---|---|
-| `status` | 引擎生命周期（`booting`/`ready`/`error`）与当前生效播放包 | 2.5 s |
-| `resolve` | 取链；`url` 为空串表示失败 / 无可用层 | 9.5 s |
-| `invoke` | 调数据包接口（`__qtEntries` 入口名 + JSON 参数） | 20 s |
+主窗口经 `src/source-engine/client.ts` 调用 API 2 宿主。宿主按平台加载工厂，处理数据能力、账号、同一录音匹配、播放线路与用途排序。插件中心通过独立的受限 IPC 管理安装和云端偏好。
 
-取链 9.5 s = 包侧整链预算 9 s + 宽限 250 ms + 调度余量；`playurl_bridge.rs` 的
-`ASK_TIMEOUT` 必须大于它（现为 14 s）。
+MusicFree 订阅由 `source_install.rs` 识别并按地址去重。`src/source-scripts/source-update.ts` 在预览时核对订阅条目和选中文件。`src-tauri/src/source_install/compat.rs` 管理兼容脚本与加密插件的安装流程。路由宿主与 QuickJS 运行时源自 SDK，修改后用 SDK 的 `npm run sync -- --check` 检查镜像。
 
-装载流程：`fetch` 包头（`kind` / `id` 要对得上）→ 动态 `import` → 取 `__qtEntries` 或
-`globalThis.__qtEntries` → 用 `bundleInfo()` 复验 `name === "meta-bundle"` 且
-`hostApiVersion === 1`；播放包用 `installPlayPack({code})` 求值装配。**换包不重建窗口**，
-Rust 广播 `source-pack-changed` 后引擎页热切换并跑一次真实取链冒烟；引擎页的
-`window.fetch` 被接管，只放行同源站内路径与 Tauri IPC 端点。
-
-播放包内含 **LX 自定义源脚本宿主**，与移动端共用同一份产物，
-符合 LX 自定义源协议的脚本无需改动即可装载，各平台行为一致。宿主兼容面与
-两条构建守卫见 [音源包机制](/dev/source-pack)。
+[平台插件机制](/dev/source-pack) · [配置与迁移](/source-setup)
 
 ## HTTP Range 流式播放
 
@@ -209,16 +193,14 @@ CNB Release 只托管安装包。**更新记录按平台区分**（Windows / Lin
 
 ## 安全边界
 
-`ipc_guard.rs` 让危险命令只允许主窗口发起——引擎窗口会把第三方音源包**求值进自己的 JS
-环境执行**，而它与主窗口共用同一张 Tauri 命令注册表（ACL 只覆盖插件命令），不设防的话脚本
-可以直接 `invoke` 到执行安装包的命令。`net_guard.rs` 对出站请求做 scheme / 私网 / host 准入。
+引擎窗口只能使用明确准许的命令。安装、修改线路和同步偏好由主窗口发起。`net_guard.rs` 检查外部请求地址，用户添加的 HTTP 线路仅支持匿名 HTTPS 接口。
 
 ## 数据位置
 
 用户数据按系统惯例存：Windows `%APPDATA%\QuietMusic`、macOS
 `~/Library/Application Support/QuietMusic`、Linux `$XDG_DATA_HOME/QuietMusic`
 （缺省 `~/.local/share/QuietMusic`）。下面这些子目录三平台同名：
-`data/music.db`（曲库、收藏、歌单、历史、统计、下载）、`source-bundle/`（已安装音源包）、
+`data/music.db`（曲库、收藏、歌单、历史、统计、下载）、`source-plugins/`（平台插件与线路设置）、
 `cache/audio/`（在线播放的 Range 缓冲）。
 
 日志默认写在**安装目录**下的 `logs`，目录不可写时回落 Windows `%APPDATA%\QuietMusic\logs`、
@@ -248,13 +230,13 @@ Windows 在 1.0.3 之前目录名叫 `LightListen`，首次启动新版本时会
 ## 已知限制
 
 - 不支持 APE / WMA / DSD
-- 在线能力依赖音源包，未安装时在线功能不可用
+- 在线能力依赖平台插件，未安装时在线功能不可用
 - 无损音质可能回退（取决于上游线路）
 - 加密歌词（qrc / krc）未实现
 - 仓库公开定位为**纯客户端**，不内置也不分发任何音源实现
 
 ## 下一步
 
-- 音源包的模型、签名与安装流程 → [音源包机制](/dev/source-pack)
-- 自己写一个音源包 → [音源包作者指南](/dev/pack-authoring)
+- 平台插件的模型、签名与安装流程 → [平台插件机制](/dev/source-pack)
+- 自己写一个平台插件 → [平台插件作者指南](/dev/pack-authoring)
 - 打包失败、播放异常 → [问题答疑](/faq)
